@@ -403,4 +403,4 @@ This library performs local format/checksum operations and masking. It is not an
 
 ## Support
 
-[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0) or [buy me a coffee](https://buymeacoffee.com/vjymisal0).
