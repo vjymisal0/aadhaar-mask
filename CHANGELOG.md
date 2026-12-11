@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Set the npm `author` field to Vijay Misal (https://github.com/vjymisal0).
+
 ## 1.1.0
 
 - Raised the minimum supported Node.js version to 20 (Node 16 and 18 are end-of-life).
