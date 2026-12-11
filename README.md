@@ -400,3 +400,7 @@ npm run typecheck
 ## Security and compliance note
 
 This library performs local format/checksum operations and masking. It is not an official UIDAI verification service or certification of regulatory compliance.
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
