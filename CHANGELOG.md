@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4
+
+- README: npm downloads badge; License and Support are the last sections.
+- LICENSE names Vijay Misal as the copyright holder.
+
 ## 1.1.3
 
 - Set the npm `author` field to Vijay Misal (https://github.com/vjymisal0).
