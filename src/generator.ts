@@ -13,8 +13,9 @@ export interface GenerateAadhaarOptions {
  * Generates a synthetically valid 12-digit Aadhaar number compliant with UIDAI format rules
  * and Verhoeff checksum algorithm. Ideal for test suites, staging environments, and mock KYC flows.
  *
- * Notice: This generates mathematically valid numbers for testing only and does NOT represent
- * an issued identity.
+ * Notice: the number is random and passes every check, so it can be one that UIDAI has issued to
+ * a person. Use it inside tests only. For a number you publish, use UIDAI's own test number,
+ * 9999 9999 0019.
  *
  * @param options - Generation options (optional separator)
  * @returns 12-digit valid Aadhaar string

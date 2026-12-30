@@ -1,11 +1,11 @@
 {
   "name": "@vjymisal0/aadhaar-mask",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "funding": [
     "https://github.com/sponsors/vjymisal0",
     "https://buymeacoffee.com/vjymisal0"
   ],
-  "description": "Zero-dependency, regulation-compliant Indian Aadhaar number validator, Verhoeff checksum verifier, and 8-digit secure masker (XXXX XXXX 1234) for UIDAI and RBI compliance.",
+  "description": "Check the format and Verhoeff check digit of an Indian Aadhaar number, and mask its first 8 digits (XXXX XXXX 1234). Zero dependencies.",
   "author": {
     "name": "Vijay Misal",
     "email": "misalvijay153@gmail.com",
@@ -19,7 +19,7 @@
   "bugs": {
     "url": "https://github.com/vjymisal0/aadhaar-mask/issues"
   },
-  "homepage": "https://github.com/vjymisal0/aadhaar-mask#readme",
+  "homepage": "https://aadhaar-mask.vijaymisal.tech",
   "keywords": [
     "aadhaar",
     "aadhaar-mask",

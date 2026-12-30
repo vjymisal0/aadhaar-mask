@@ -80,4 +80,36 @@ describe('Aadhaar Masker', () => {
     // @ts-expect-error test non-string
     expect(isAadhaarMasked(null)).toBe(false);
   });
+
+  it('should not call other text that ends in 4 digits a masked Aadhaar', () => {
+    for (const text of ['password1234', 'invoice-2024', 'abcdefgh1234', 'XXXX XXX1234', '२३४५ ६७८९ 0019']) {
+      expect(isAadhaarMasked(text), text).toBe(false);
+    }
+    // UIDAI writes the mask in lower case; mixed case still counts.
+    expect(isAadhaarMasked('xxxx-xxxx-0019')).toBe(true);
+    expect(isAadhaarMasked('Xxxx xxxx 0019')).toBe(true);
+  });
+
+  it('should run the full check for any validate value that is not a documented way to skip it', () => {
+    // UIDAI's published test number 999999990019 with its check digit changed
+    for (const validate of ['Strict', 'STRICT', 'true', null, 1, 0, {}]) {
+      expect(() => maskAadhaar('999999990010', { validate: validate as never }), String(validate)).toThrow(
+        expect.objectContaining({ code: 'INVALID_CHECKSUM' })
+      );
+    }
+    expect(maskAadhaar('999999990010', { validate: 'none' })).toBe('XXXX XXXX 0010');
+  });
+
+  it('should throw AadhaarValidationError for a maskChar or separator that is not a string', () => {
+    for (const maskChar of [null, 5, ['X']]) {
+      expect(() => maskAadhaar('999999990019', { maskChar: maskChar as never })).toThrow(
+        expect.objectContaining({ name: 'AadhaarValidationError', code: 'INVALID_MASK_CHAR' })
+      );
+    }
+    for (const separator of [null, 5, {}]) {
+      expect(() => maskAadhaar('999999990019', { separator: separator as never })).toThrow(
+        expect.objectContaining({ name: 'AadhaarValidationError', code: 'INVALID_TYPE' })
+      );
+    }
+  });
 });

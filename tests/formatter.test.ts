@@ -24,6 +24,14 @@ describe('Aadhaar Formatter', () => {
     expect(() => formatAadhaar(123456789012)).toThrow(AadhaarValidationError);
   });
 
+  it('should throw for a separator that is not a string', () => {
+    for (const separator of [null, 5, {}]) {
+      expect(() => formatAadhaar('999999990019', separator as never)).toThrow(
+        expect.objectContaining({ name: 'AadhaarValidationError', code: 'INVALID_TYPE' })
+      );
+    }
+  });
+
   it('should unformat strings by stripping spaces and hyphens', () => {
     expect(unformatAadhaar('2345 6789 1234')).toBe('234567891234');
     expect(unformatAadhaar('2345-6789-1234')).toBe('234567891234');

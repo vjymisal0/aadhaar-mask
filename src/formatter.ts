@@ -13,6 +13,10 @@ export function formatAadhaar(aadhaar: string, separator: string = ' '): string 
     throw new AadhaarValidationError('Aadhaar number must be a string', 'INVALID_TYPE');
   }
 
+  if (typeof separator !== 'string') {
+    throw new AadhaarValidationError('separator must be a string', 'INVALID_TYPE');
+  }
+
   const clean = unformatAadhaar(aadhaar);
 
   if (clean.length === 0) {

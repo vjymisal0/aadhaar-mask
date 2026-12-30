@@ -8,14 +8,16 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 [![Dual ESM/CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-orange.svg)](#)
 
-> **Zero-dependency, regulation-compliant Indian Aadhaar number validator, Verhoeff checksum verifier, and 8-digit secure masker (`XXXX XXXX 1234`) mandated by UIDAI and RBI.**
+> **Check the format and Verhoeff check digit of an Indian Aadhaar number, and hide its first 8 digits (`XXXX XXXX 1234`). No dependencies.**
+
+Demo and docs: [aadhaar-mask.vijaymisal.tech](https://aadhaar-mask.vijaymisal.tech). Not affiliated with UIDAI.
 
 ---
 
 ## 📑 Table of Contents
 
 - [Why aadhaar-mask?](#why-aadhaar-mask)
-- [Regulatory Context (UIDAI & RBI Compliance)](#regulatory-context-uidai--rbi-compliance)
+- [What the rules say](#what-the-rules-say)
 - [Features](#features)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
@@ -38,26 +40,21 @@
 
 ## Why aadhaar-mask?
 
-Storing, displaying, or transmitting unmasked 12-digit Indian Aadhaar numbers is a punishable offense in India under Section 29(4) of the Aadhaar Act and RBI Master Directions.
+Regular expressions can check that a number has 12 digits, but not its check digit. This package checks the length, the first digit and the **Verhoeff check digit**, and masks the number.
 
-Many existing implementations rely on naive regular expressions, overlook UIDAI prefix restrictions, or fail to compute the rigorous **dihedral group $D_5$ Verhoeff checksum algorithm**.
-
-`@vjymisal0/aadhaar-mask` provides:
-- **Zero Dependencies**: Pure, battle-tested TypeScript with 0 runtime dependencies.
-- **UIDAI & RBI Strict Compliance**: Enforces format rules, 0/1 prefix rejection, consecutive repeating digit rejection, and full Verhoeff checksum verification.
-- **Dual ESM & CommonJS**: Ships with `.d.ts`, `.d.mts`, and `.d.cts` for full compatibility with Node.js, Next.js, Vite, Nuxt, Remix, and Bun.
-- **Blazing Fast**: Performs in micro-seconds with precomputed static permutation matrices.
+- **Zero dependencies**: plain TypeScript, nothing else to install.
+- **Works offline**: it never contacts UIDAI, so it cannot tell whether a number was issued or who holds it.
+- **ESM and CommonJS**: ships `.d.ts` and `.d.mts` types for both.
 
 ---
 
-## Regulatory Context (UIDAI & RBI Compliance)
+## What the rules say
 
-1. **UIDAI Circular & Aadhaar Act (Section 29(4))**:
-   > *"No Aadhaar number or core biometric information collected or created under this Act... shall be published, displayed or posted publicly by any person or entity or agency."*
-2. **RBI Master Direction on KYC (Section 16 / 17)**:
-   > Regulated Entities (Banks, NBFCs, Payment Aggregators) downloading Aadhaar XML or e-Aadhaar MUST redact or mask the first 8 digits so that only the last 4 digits are visible (`XXXX XXXX 1234`).
-3. **CERT-In Guidelines**:
-   > Mandates data minimization and tokenization/masking of sensitive personally identifiable information (PII) at rest and in transit.
+This package hides digits. Using it does not make a system compliant with any law. Read the rules that apply to you.
+
+1. **UIDAI** describes a masked Aadhaar as one where the first 8 digits are replaced with "xxxx-xxxx" and only the last 4 are visible ([UIDAI FAQ](https://uidai.gov.in/en/283-faqs/aadhaar-online-services/e-aadhaar/1891-what-is-the-password-of-e-aadhaar.html)). `maskAadhaar` hides the same 8 digits.
+2. **Section 29(4) of the Aadhaar Act, 2016**, as amended in 2019, says that no Aadhaar number, demographic information or photograph collected or created under the Act shall be "published, displayed or posted publicly", except for purposes specified by regulations ([text of the Act](https://uidai.gov.in/images/Aadhaar_Act_2016_as_amended.pdf)).
+3. **Rule 9(16) of the Prevention of Money-laundering (Maintenance of Records) Rules, 2005** tells reporting entities, such as banks, to have a client who submits an Aadhaar number redact or black it out where authentication is not required. RBI's KYC Master Direction repeats this. Neither says how many digits to hide.
 
 ---
 
@@ -67,7 +64,7 @@ Many existing implementations rely on naive regular expressions, overlook UIDAI 
 - 🎭 **Flexible Masking**: Mask with standard spaces (`XXXX XXXX 1234`), hyphens (`XXXX-XXXX-1234`), compact (`XXXXXXXX1234`), or custom characters (`**** **** 1234`).
 - 🧮 **Standalone Verhoeff**: Re-usable $D_5$ checksum validator and check-digit generator for any numeric string.
 - 🎨 **Formatting Helpers**: Format and unformat 12-digit numbers cleanly.
-- 🧪 **Mock Test Generator**: Generate synthetically valid 12-digit test Aadhaar numbers for local test suites and CI pipelines.
+- 🧪 **Test Generator**: Generate random 12-digit numbers that pass every check, for local test suites and CI pipelines.
 - ⚡ **TypeScript-First**: Complete type safety with structured error codes.
 
 ---
@@ -102,7 +99,7 @@ import {
 } from '@vjymisal0/aadhaar-mask';
 
 // 1. Validate an Aadhaar number
-const validation = validateAadhaar('2345 6789 0125');
+const validation = validateAadhaar('9999 9999 0019');
 if (validation.isValid) {
   console.log('Clean Aadhaar:', validation.cleanAadhaar);
 } else {
@@ -110,12 +107,12 @@ if (validation.isValid) {
 }
 
 // 2. Mask an Aadhaar number (defaults to "XXXX XXXX 1234")
-const masked = maskAadhaar('2345 6789 0125');
-console.log(masked); // "XXXX XXXX 0125"
+const masked = maskAadhaar('9999 9999 0019');
+console.log(masked); // "XXXX XXXX 0019"
 
 // 3. Quick boolean check
-if (isValidAadhaar('2345 6789 0125')) {
-  // Proceed with KYC verification
+if (isValidAadhaar('9999 9999 0019')) {
+  // The format and check digit are right. This does not verify identity.
 }
 ```
 
@@ -123,8 +120,8 @@ if (isValidAadhaar('2345 6789 0125')) {
 ```javascript
 const { validateAadhaar, maskAadhaar } = require('@vjymisal0/aadhaar-mask');
 
-const masked = maskAadhaar('234567890125');
-console.log(masked); // "XXXX XXXX 0125"
+const masked = maskAadhaar('999999990019');
+console.log(masked); // "XXXX XXXX 0019"
 ```
 
 ---
@@ -133,7 +130,7 @@ console.log(masked); // "XXXX XXXX 0125"
 
 ### `validateAadhaar(aadhaar: string): AadhaarValidationResult`
 
-Validates the input string against all UIDAI specification rules:
+Checks the format and the check digit:
 - Cleans whitespace and hyphens.
 - Ensures exact length of 12 digits.
 - Rejects numbers starting with `0` or `1` (reserved by UIDAI).
@@ -155,8 +152,8 @@ interface AadhaarValidationResult {
 import { validateAadhaar } from '@vjymisal0/aadhaar-mask';
 
 // Valid
-validateAadhaar('3675 9834 2981');
-// => { isValid: true, cleanAadhaar: '367598342981' }
+validateAadhaar('9999 9999 0019');
+// => { isValid: true, cleanAadhaar: '999999990019' }
 
 // Invalid starting digit
 validateAadhaar('0123 4567 8901');
@@ -205,8 +202,9 @@ interface AadhaarMaskOptions {
   /**
    * Pre-masking validation mode:
    * - true | 'strict': Full UIDAI + Verhoeff validation. Throws AadhaarValidationError if invalid.
-   * - 'lenient': Requires 12 numeric digits, skips checksum.
-   * - false | 'none': Skips validation beyond 12 numeric digits.
+   * - 'lenient': Requires 12 numeric digits, skips every other check.
+   * - false | 'none': Same as 'lenient'.
+   * - Any other value counts as true.
    * Default: true
    */
   validate?: boolean | 'strict' | 'lenient' | 'none';
@@ -217,25 +215,25 @@ interface AadhaarMaskOptions {
 ```typescript
 import { maskAadhaar } from '@vjymisal0/aadhaar-mask';
 
-const num = '367598342981';
+const num = '999999990019';
 
 // Default: spaced 4-digit groups
 maskAadhaar(num);
-// => "XXXX XXXX 2981"
+// => "XXXX XXXX 0019"
 
 // Hyphen separated
 maskAadhaar(num, { separator: '-' });
-// => "XXXX-XXXX-2981"
+// => "XXXX-XXXX-0019"
 
 // Compact (no separator)
 maskAadhaar(num, { separator: '' });
-// => "XXXXXXXX2981"
+// => "XXXXXXXX0019"
 
 // Custom mask character
 maskAadhaar(num, { maskChar: '*' });
-// => "**** **** 2981"
+// => "**** **** 0019"
 
-// Lenient validation for legacy numbers
+// Lenient: 12 digits are enough, the check digit may be wrong
 maskAadhaar('234567890123', { validate: 'lenient' });
 // => "XXXX XXXX 0123"
 ```
@@ -244,7 +242,7 @@ maskAadhaar('234567890123', { validate: 'lenient' });
 
 ### `isAadhaarMasked(aadhaar: string): boolean`
 
-Checks if a string is already in a recognized masked Aadhaar format.
+Checks if a string is already in a recognized masked Aadhaar format: 8 places hidden by the same character, then 4 digits, in groups split by a space, a hyphen or nothing. `maskAadhaar` can also use other separators, which this function does not recognize.
 
 ```typescript
 import { isAadhaarMasked } from '@vjymisal0/aadhaar-mask';
@@ -254,6 +252,7 @@ isAadhaarMasked('XXXX-XXXX-1234'); // true
 isAadhaarMasked('XXXXXXXX1234');   // true
 isAadhaarMasked('**** **** 1234'); // true
 isAadhaarMasked('2345 6789 1234'); // false (unmasked)
+isAadhaarMasked('password1234');   // false (not a mask)
 ```
 
 ---
@@ -302,18 +301,18 @@ unformatAadhaar('2345-6789-1234');   // "234567891234"
 
 ### `generateAadhaar(options?: GenerateAadhaarOptions): string`
 
-Generates synthetically valid 12-digit Aadhaar numbers complying with all UIDAI structural rules and the Verhoeff checksum. Ideal for test fixtures, staging databases, and mock KYC pipelines.
+Generates a random 12-digit number that passes every check in this package. It uses `Math.random()`. For test fixtures and mock KYC pipelines.
 
-> ⚠️ **Notice**: These numbers are mathematically sound synthetic numbers for testing purposes and do not correspond to real citizen records.
+> ⚠️ **Notice**: The number is random, so it can be one that UIDAI has issued to a person. Do not publish it or send it to a live service. For a number you show to others, use `9999 9999 0019`, one of the test numbers UIDAI publishes for developers. It says they are not real residents' numbers.
 
 ```typescript
 import { generateAadhaar } from '@vjymisal0/aadhaar-mask';
 
 const testAadhaar = generateAadhaar();
-// e.g. "582914389024"
+// 12 digits, different each time
 
 const formatted = generateAadhaar({ separator: ' ' });
-// e.g. "5829 1438 9024"
+// the same, in groups of 4
 ```
 
 ---
@@ -339,14 +338,14 @@ try {
 
 | Code | Cause |
 |---|---|
-| `INVALID_TYPE` | Input was not a string. |
+| `INVALID_TYPE` | Input or `separator` was not a string. |
 | `EMPTY_INPUT` | Input string was empty or contained only whitespace. |
 | `INVALID_LENGTH` | Sanitized input did not contain exactly 12 digits. |
 | `CONTAINS_NON_DIGITS` | Input contained characters other than digits, spaces, or hyphens. |
 | `RESERVED_PREFIX` | Input began with `0` or `1` (violating UIDAI rules). |
 | `REPEATING_DIGITS` | All 12 digits were identical (e.g. `222222222222`). |
 | `INVALID_CHECKSUM` | Input failed the Verhoeff checksum calculation. |
-| `INVALID_MASK_CHAR` | The `maskChar` provided was longer or shorter than 1 character. |
+| `INVALID_MASK_CHAR` | `maskChar` was not a string of length 1. Most emoji have length 2. |
 
 ---
 
@@ -354,11 +353,11 @@ try {
 
 The Verhoeff algorithm was invented by Dutch mathematician Jacobus Verhoeff in 1969. It uses the properties of the non-abelian **dihedral group $D_5$** of order 10 (symmetries of a regular pentagon) combined with a permutation group $P$.
 
-Unlike the standard Luhn algorithm (mod 10) which misses ~10% of adjacent transpositions and all `09 <-> 90` errors, Verhoeff:
+Unlike the Luhn algorithm (mod 10), which misses a swap of `09` and `90`, Verhoeff:
 - Detects **100%** of single-digit substitution errors ($a \to b$).
 - Detects **100%** of adjacent transposition errors ($ab \to ba$).
-- Detects **95.3%** of twin errors ($aa \to bb$).
-- Detects **94.2%** of jump transpositions ($acb \to bca$).
+- Detects about **95.5%** of twin errors ($aa \to bb$).
+- Detects about **94.2%** of jump transpositions ($abc \to cba$).
 
 UIDAI utilizes the Verhoeff algorithm on the 11 base digits to generate the 12th check digit.
 
@@ -367,7 +366,7 @@ UIDAI utilizes the Verhoeff algorithm on the 11 base digits to generate the 12th
 ## Security & Best Practices
 
 1. **Never Log Plaintext Aadhaar**: Always pass through `maskAadhaar()` prior to sending strings to log aggregators (Datadog, CloudWatch, Sentry, etc.).
-2. **Database Storage**: According to RBI regulations, non-statutory databases must store only the masked format or an encrypted vault token.
+2. **`validateAadhaar` returns the full number** in `cleanAadhaar`. Do not log the whole result.
 3. **Transmission**: Mask Aadhaar numbers in API responses and frontend payloads whenever display is required.
 
 ---

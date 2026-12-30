@@ -23,14 +23,15 @@ export interface AadhaarMaskOptions {
    * - `true` | `'strict'`: Validates format, 0/1 prefix, repeating digits, and Verhoeff checksum.
    *   Throws `AadhaarValidationError` if invalid.
    * - `'lenient'`: Validates that the input contains exactly 12 numeric digits, skipping checksum.
-   * - `false` | `'none'`: Skips full validation, only requires 12 digits.
+   * - `false` | `'none'`: Same as `'lenient'`.
+   * - Any other value counts as `true`.
    * Default: `true`
    */
   validate?: boolean | 'strict' | 'lenient' | 'none';
 }
 
 /**
- * Masks the first 8 digits of a 12-digit Aadhaar number per UIDAI and RBI KYC compliance regulations.
+ * Masks the first 8 digits of a 12-digit Aadhaar number the way UIDAI's masked Aadhaar does.
  * Only the final 4 digits remain visible (e.g. "XXXX XXXX 1234").
  *
  * @param aadhaar - The raw or formatted Aadhaar number string
@@ -45,9 +46,13 @@ export function maskAadhaar(aadhaar: string, options?: AadhaarMaskOptions): stri
 
   const separator = options?.separator !== undefined ? options.separator : ' ';
   const maskChar = options?.maskChar !== undefined ? options.maskChar : 'X';
-  const validateMode = options?.validate !== undefined ? options.validate : true;
+  const validateMode = options?.validate;
 
-  if (maskChar.length !== 1) {
+  if (typeof separator !== 'string') {
+    throw new AadhaarValidationError('separator must be a string', 'INVALID_TYPE');
+  }
+
+  if (typeof maskChar !== 'string' || maskChar.length !== 1) {
     throw new AadhaarValidationError('maskChar must be a single character', 'INVALID_MASK_CHAR');
   }
 
@@ -71,7 +76,8 @@ export function maskAadhaar(aadhaar: string, options?: AadhaarMaskOptions): stri
     );
   }
 
-  const isStrict = validateMode === true || validateMode === 'strict';
+  // Only the documented values skip the check, so a typo such as 'Strict' cannot turn it off.
+  const isStrict = validateMode !== 'lenient' && validateMode !== 'none' && validateMode !== false;
 
   if (isStrict) {
     const result = validateAadhaar(clean);
@@ -97,6 +103,7 @@ export function maskAadhaar(aadhaar: string, options?: AadhaarMaskOptions): stri
 /**
  * Checks whether a given string is already in masked Aadhaar format.
  * Matches patterns like "XXXX XXXX 1234", "XXXX-XXXX-1234", "XXXXXXXX1234", "**** **** 1234", etc.
+ * The 8 hidden places must all be the same character, ignoring case, so "password1234" does not match.
  *
  * @param aadhaar - The string to check
  * @returns boolean indicating if the string is masked
@@ -110,12 +117,12 @@ export function isAadhaarMasked(aadhaar: string): boolean {
 
   // Pattern 1: 4 masked + sep + 4 masked + sep + 4 digits
   // Separator can be space, hyphen
-  const separatedPattern = /^([^0-9\s-]{4})([\s-])([^0-9\s-]{4})\2(\d{4})$/;
+  const separatedPattern = /^([^0-9\s-])\1{3}([\s-])\1{4}\2\d{4}$/i;
   if (separatedPattern.test(trimmed)) {
     return true;
   }
 
   // Pattern 2: 8 masked without separator + 4 digits
-  const compactPattern = /^([^0-9]{8})(\d{4})$/;
+  const compactPattern = /^([^0-9])\1{7}\d{4}$/i;
   return compactPattern.test(trimmed);
 }
